@@ -248,7 +248,8 @@ export async function createFilmRuntime(overlay, startupMetrics = {}) {
     measured.geometryMaterialMs = performance.now() - meshStartedAt;
 
     const captureStartedAt = performance.now();
-    const resourceCountBeforeCapture = performance.getEntriesByType("resource").length;
+    const resourceCountBeforeCapture =
+      performance.getEntriesByType("resource").length;
     const portfolioCanvasPromise = toCanvas(document.body, {
       backgroundColor: "#FFFCFD",
       height: viewportHeight,

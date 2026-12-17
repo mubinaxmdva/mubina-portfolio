@@ -119,12 +119,12 @@ function CarpetIntro() {
   if (!isVisible) return null;
 
   return (
-      <div ref={introRef} className="film-intro-overlay" aria-hidden="true">
-        <div className="film-loading-indicator">
-          <span className="film-loading-mark" />
-          <span>Preparing the reveal</span>
-        </div>
+    <div ref={introRef} className="film-intro-overlay" aria-hidden="true">
+      <div className="film-loading-indicator">
+        <span className="film-loading-mark" />
+        <span>Preparing the reveal</span>
       </div>
+    </div>
   );
 }
 
