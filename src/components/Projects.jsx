@@ -15,7 +15,7 @@ const projects = [
       "A modern responsive e-commerce application with product browsing, search, categories, favorites and cart management.",
     image:
   "https://images.pexels.com/photos/34803970/pexels-photo-34803970.jpeg?cs=srgb&dl=pexels-dkomov-34803970.jpg&fm=jpg",
-   technologies: ["React", "Redux Toolkit", "Tailwind CSS", "React Router"],
+   technologies: ["React", "Redux Toolkit", "CSS", "React Router"],
     icon: FiShoppingBag,
     live: "https://nova-storeee.netlify.app/",
     github: "https://github.com/mubinaxmdva/nova-store",

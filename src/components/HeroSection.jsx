@@ -1,24 +1,9 @@
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
-import {
-  FiArrowRight,
-  FiChevronDown,
-  FiMail,
-} from "react-icons/fi";
-
-const navItems = [
-  { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Projects", href: "#projects" },
-  { label: "Experience", href: "#experience" },
-  { label: "Contact", href: "#contact" },
-];
+import { FiArrowRight, FiMail } from "react-icons/fi";
 
 function HeroSection() {
   return (
-    <section
-  id="home"
-  className="relative min-h-screen ..."
->
+    <section id="home" className="relative min-h-screen ...">
       {/* ================= BACKGROUND DECOR ================= */}
 
       {/* Top left blob */}
@@ -75,18 +60,13 @@ function HeroSection() {
       {/* ================= MAIN WRAPPER ================= */}
 
       <div className="relative z-10 mx-auto w-full max-w-375 px-5 py-5 sm:px-8 lg:px-12">
-
         {/* ================= NAVBAR ================= */}
-
-       
 
         {/* ================= HERO ================= */}
 
         <div className="grid min-h-[calc(100vh-105px)] grid-cols-1 items-center gap-8 py-10 sm:py-14 lg:grid-cols-12 lg:gap-0 lg:py-8">
-
           {/* LEFT */}
           <div className="relative z-10 lg:col-span-7">
-
             <div className="mb-5 flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-[#F06799]" />
 
@@ -97,7 +77,6 @@ function HeroSection() {
 
             {/* NAME */}
             <h1 className="text-[58px] font-black leading-[0.93] tracking-[-0.06em] sm:text-[78px] lg:text-[96px]">
-
               <span className="relative block">
                 <span className="bg-linear-to-r from-[#188DE8] via-[#248FE4] to-[#D94B84] bg-clip-text text-transparent">
                   Mubina
@@ -128,24 +107,21 @@ function HeroSection() {
             {/* DESCRIPTION */}
             <p className="mt-6 max-w-170 text-sm leading-6 text-[#8C6C7D] sm:text-base sm:leading-7 lg:text-[17px]">
               Transforming complex product ideas into high-performance user
-              interfaces with modern web technologies and clean code
-              practices.
+              interfaces with modern web technologies and clean code practices.
             </p>
 
             {/* BUTTONS */}
             <div className="mt-8 flex flex-wrap gap-3 sm:mt-9">
               <a
                 href="#projects"
-                className="inline-flex items-center gap-2 rounded-full bg-[#EA5B96] px-6 py-3.5 text-sm font-bold text-white shadow-[0_10px_25px_rgba(234,91,150,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#E14E8C] hover:shadow-[0_14px_30px_rgba(234,91,150,0.28)]"
-              >
+                className="inline-flex items-center gap-2 rounded-full bg-[#EA5B96] px-6 py-3.5 text-sm font-bold text-white shadow-[0_10px_25px_rgba(234,91,150,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#E14E8C] hover:shadow-[0_14px_30px_rgba(234,91,150,0.28)]">
                 View My Work
                 <FiArrowRight size={16} />
               </a>
 
               <a
                 href="#contact"
-                className="inline-flex items-center gap-2 rounded-full border border-[#E9AFC5] bg-white px-6 py-3.5 text-sm font-bold text-[#B84072] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E45B91] hover:bg-[#FFF5F9]"
-              >
+                className="inline-flex items-center gap-2 rounded-full border border-[#E9AFC5] bg-white px-6 py-3.5 text-sm font-bold text-[#B84072] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E45B91] hover:bg-[#FFF5F9]">
                 <FiMail size={16} />
                 Get In Touch
               </a>
@@ -156,8 +132,7 @@ function HeroSection() {
               className="mt-7 h-8 w-36"
               viewBox="0 0 160 35"
               fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
+              xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M3 24C31 10 58 12 84 22C104 29 128 28 157 10"
                 stroke="#EF6A9E"
@@ -176,7 +151,6 @@ function HeroSection() {
 
           {/* RIGHT */}
           <div className="relative flex min-h-97.5 items-center justify-center lg:col-span-5 lg:min-h-150">
-
             {/* Main circle */}
             <div className="absolute h-70 w-70 rounded-full border-10 border-[#FCE8F0] bg-[#F9D9E6] shadow-[0_25px_70px_rgba(225,83,139,0.18)] sm:h-97.5 sm:w-97.5 sm:border-13 lg:h-117.5 lg:w-117.5" />
 
@@ -217,9 +191,7 @@ function HeroSection() {
 
       <a
         href="#skills"
-        className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2 text-[#B8899D]"
-      >
-      </a>
+        className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2 text-[#B8899D]"></a>
     </section>
   );
 }

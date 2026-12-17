@@ -1,0 +1,33 @@
+.film-intro-overlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: auto;
+  background:
+    radial-gradient(ellipse 29rem 27rem at 8% 15%, #fadae5 0%, transparent 70%),
+    radial-gradient(
+      ellipse 30rem 24rem at 82% 78%,
+      #fbe3ec 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 28rem 26rem at 59% 43%,
+      #fce9f0 0%,
+      transparent 76%
+    ),
+    #fffcfd;
+}
+
+.film-intro-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-intro-overlay {
+    display: none;
+  }
+}

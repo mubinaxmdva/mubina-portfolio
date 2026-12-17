@@ -1,9 +1,4 @@
-import {
-  FiCode,
-  FiDatabase,
-  FiTool,
-  FiLayers,
-} from "react-icons/fi";
+import { FiCode, FiTool, FiLayers } from "react-icons/fi";
 
 const skillGroups = [
   {
@@ -52,14 +47,12 @@ function Skills() {
   return (
     <section
       id="skills"
-      className="relative overflow-hidden bg-[#FFFCFD] px-5 py-20 sm:px-8 lg:px-12 lg:py-28"
-    >
+      className="relative overflow-hidden bg-[#FFFCFD] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
       {/* Background decoration */}
       <div className="pointer-events-none absolute -left-32 top-24 h-72 w-72 rounded-full bg-[#FADAE5]/40 blur-3xl" />
       <div className="pointer-events-none absolute -right-32 bottom-10 h-80 w-80 rounded-full bg-[#EAF5FF]/50 blur-3xl" />
 
       <div className="relative z-10 mx-auto max-w-[1400px]">
-
         {/* Heading */}
         <div className="text-center">
           <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#D75C8A]">
@@ -84,8 +77,7 @@ function Skills() {
             return (
               <div
                 key={group.title}
-                className="rounded-[28px] border border-[#F0D9E3] bg-white p-6 shadow-[0_15px_45px_rgba(80,30,60,0.05)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_55px_rgba(80,30,60,0.09)] sm:p-7"
-              >
+                className="rounded-[28px] border border-[#F0D9E3] bg-white p-6 shadow-[0_15px_45px_rgba(80,30,60,0.05)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_55px_rgba(80,30,60,0.09)] sm:p-7">
                 {/* Card heading */}
                 <div className="mb-7 flex items-center gap-3">
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FCE8F0] text-[#D94B84]">
