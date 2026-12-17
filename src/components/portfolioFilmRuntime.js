@@ -168,50 +168,33 @@ function makeSpiralGeometry(width, radius, textureHeight, pixelScale) {
   return geometry;
 }
 
-export async function createFilmRuntime(overlay) {
+export async function createFilmRuntime(overlay, startupMetrics = {}) {
   let renderer;
   let flatGeometry;
   let spiralGeometry;
   let flatMaterial;
   let spiralMaterial;
   let texture;
+  const runtimeStartedAt = performance.now();
+  const measured = {
+    moduleImportMs: startupMetrics.moduleImportMs,
+    fontWaitMs: 0,
+    fontEmbeddingSkipped: true,
+  };
 
   try {
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
-    const documentHeight = Math.max(
-      document.documentElement.scrollHeight,
-      document.body.scrollHeight,
-      viewportHeight,
-    );
     const pixelScale = Math.min(
-      1,
-      12000 / documentHeight,
+      window.devicePixelRatio || 1,
+      2,
       8192 / viewportWidth,
+      8192 / viewportHeight,
     );
-    const portfolioCanvas = await toCanvas(document.body, {
-      backgroundColor: "#FFFCFD",
-      height: documentHeight,
-      width: viewportWidth,
-      canvasHeight: documentHeight,
-      canvasWidth: viewportWidth,
-      pixelRatio: pixelScale,
-      cacheBust: true,
-      imagePlaceholder: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#fce8f0"/><stop offset="1" stop-color="#eaf5ff"/></linearGradient></defs><rect width="1200" height="675" fill="url(#g)"/><circle cx="600" cy="337" r="145" fill="#f9d9e6"/><circle cx="600" cy="337" r="126" fill="#fcebf2"/><text x="600" y="355" text-anchor="middle" fill="#b74475" font-family="Arial,sans-serif" font-size="34" font-weight="700">Mivora · Selected project</text></svg>',
-      )}`,
-      onImageErrorHandler: () => undefined,
-      style: { overflow: "visible" },
-      filter: (element) => !element.classList?.contains("film-intro-overlay"),
-    });
+    const textureHeight = Math.round(viewportHeight * pixelScale);
+    const rendererStartedAt = performance.now();
 
-    const filmTexture = new CanvasTexture(portfolioCanvas);
-    filmTexture.colorSpace = SRGBColorSpace;
-    filmTexture.minFilter = LinearMipmapLinearFilter;
-    filmTexture.magFilter = LinearFilter;
-    filmTexture.generateMipmaps = true;
-    texture = filmTexture;
-
+    // Prepare the renderer and complete 3D geometry while the DOM texture is captured.
     const scene = new Scene();
     const camera = new OrthographicCamera(
       -viewportWidth / 2,
@@ -230,37 +213,82 @@ export async function createFilmRuntime(overlay) {
       powerPreference: "high-performance",
       premultipliedAlpha: true,
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(pixelScale);
     renderer.setSize(viewportWidth, viewportHeight);
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.domElement.className = "film-intro-canvas";
     overlay.appendChild(renderer.domElement);
+    measured.rendererSetupMs = performance.now() - rendererStartedAt;
 
+    const meshStartedAt = performance.now();
     const radius = Math.max(24, Math.min(46, viewportWidth * 0.055));
     const flatRows = Math.max(80, Math.ceil(viewportHeight / 7));
     flatGeometry = makeFlatGeometry(viewportWidth, flatRows);
     spiralGeometry = makeSpiralGeometry(
       viewportWidth,
       radius,
-      portfolioCanvas.height,
+      textureHeight,
       pixelScale,
     );
     flatMaterial = new MeshBasicMaterial({
-      map: filmTexture,
       transparent: true,
       opacity: 0.98,
       side: DoubleSide,
       depthWrite: false,
     });
-    spiralMaterial = makeFilmMaterial(0.68);
-    spiralMaterial.uniforms.uPortfolio.value = filmTexture;
-
+    // Keep each transparent turn light enough for the mirrored reverse print
+    // on inner layers to remain visible through the outer film.
+    spiralMaterial = makeFilmMaterial(0.3);
     const flatFilm = new Mesh(flatGeometry, flatMaterial);
     const rollFilm = new Mesh(spiralGeometry, spiralMaterial);
     flatFilm.renderOrder = 1;
     rollFilm.renderOrder = 2;
     scene.add(flatFilm, rollFilm);
+    measured.geometryMaterialMs = performance.now() - meshStartedAt;
+
+    const captureStartedAt = performance.now();
+    const resourceCountBeforeCapture = performance.getEntriesByType("resource").length;
+    const portfolioCanvasPromise = toCanvas(document.body, {
+      backgroundColor: "#FFFCFD",
+      height: viewportHeight,
+      width: viewportWidth,
+      canvasHeight: textureHeight,
+      canvasWidth: Math.round(viewportWidth * pixelScale),
+      pixelRatio: 1,
+      skipFonts: true,
+      cacheBust: false,
+      style: { overflow: "hidden", height: `${viewportHeight}px` },
+      filter: (element) => {
+        if (!(element instanceof Element)) return true;
+        if (element.classList?.contains("film-intro-overlay")) return false;
+        const bounds = element.getBoundingClientRect();
+        return bounds.bottom > 0 && bounds.top < viewportHeight;
+      },
+    });
+    const portfolioCanvas = await portfolioCanvasPromise;
+    measured.visibleViewportCaptureMs = performance.now() - captureStartedAt;
+    measured.capturedPixels = portfolioCanvas.width * portfolioCanvas.height;
+    const captureResources = performance
+      .getEntriesByType("resource")
+      .slice(resourceCountBeforeCapture)
+      .filter((entry) => entry.initiatorType === "fetch");
+    measured.captureFetchCount = captureResources.length;
+    measured.captureFetchDurationMs = captureResources.reduce(
+      (total, entry) => total + entry.duration,
+      0,
+    );
+
+    const textureStartedAt = performance.now();
+    texture = new CanvasTexture(portfolioCanvas);
+    texture.colorSpace = SRGBColorSpace;
+    texture.minFilter = LinearMipmapLinearFilter;
+    texture.magFilter = LinearFilter;
+    texture.generateMipmaps = true;
+    flatMaterial.map = texture;
+    flatMaterial.needsUpdate = true;
+    spiralMaterial.uniforms.uPortfolio.value = texture;
+    measured.textureSetupMs = performance.now() - textureStartedAt;
 
     const travel = { distance: 0 };
     const startOffset = radius * 2.2;
@@ -271,6 +299,7 @@ export async function createFilmRuntime(overlay) {
     const spiralBaseUvs = new Float32Array(spiralUvs.array);
     const vertexCount = positions.count;
     const spiralVertexCount = spiralUvs.count;
+    let firstRenderLogged = false;
 
     const drawFrame = (distance = travel.distance) => {
       const revealedLength = Math.max(0, distance - startOffset);
@@ -284,14 +313,11 @@ export async function createFilmRuntime(overlay) {
         );
         uvs.setY(
           vertex,
-          1 -
-            (revealedLength * rowFraction * pixelScale) /
-              portfolioCanvas.height,
+          1 - (revealedLength * rowFraction * pixelScale) / textureHeight,
         );
       }
 
-      const sourceOffset =
-        (revealedLength * pixelScale) / portfolioCanvas.height;
+      const sourceOffset = (revealedLength * pixelScale) / textureHeight;
       for (let vertex = 0; vertex < spiralVertexCount; vertex += 1) {
         spiralUvs.setY(vertex, spiralBaseUvs[vertex * 2 + 1] - sourceOffset);
       }
@@ -301,7 +327,28 @@ export async function createFilmRuntime(overlay) {
       spiralUvs.needsUpdate = true;
       flatGeometry.computeBoundingSphere();
       rollFilm.position.set(0, edgeY, 0);
+      const firstRenderStartedAt = performance.now();
       renderer.render(scene, camera);
+      if (!firstRenderLogged) {
+        firstRenderLogged = true;
+        measured.firstRenderAndGpuUploadMs =
+          performance.now() - firstRenderStartedAt;
+        measured.runtimeSetupMs = performance.now() - runtimeStartedAt;
+        measured.totalToFirstRenderMs =
+          performance.now() - startupMetrics.startupStartedAt;
+        if (import.meta.env.DEV) {
+          window.__filmStartupMetrics = {
+            ...measured,
+            viewport: `${viewportWidth}x${viewportHeight}`,
+            texture: `${portfolioCanvas.width}x${portfolioCanvas.height}`,
+          };
+          console.info("[film-intro] optimized startup timing", {
+            ...measured,
+            viewport: `${viewportWidth}x${viewportHeight}`,
+            texture: `${portfolioCanvas.width}x${portfolioCanvas.height}`,
+          });
+        }
+      }
     };
 
     drawFrame(0);

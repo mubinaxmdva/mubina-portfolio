@@ -26,6 +26,43 @@
   pointer-events: none;
 }
 
+.film-loading-indicator {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #a64b70;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  transition: opacity 180ms ease;
+}
+
+.film-loading-mark {
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(166, 75, 112, 0.2);
+  border-top-color: #c85a83;
+  border-radius: 50%;
+  animation: film-loading-spin 750ms linear infinite;
+}
+
+.film-intro-overlay[data-ready="true"] .film-loading-indicator {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@keyframes film-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .film-intro-overlay {
     display: none;

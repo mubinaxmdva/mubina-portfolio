@@ -61,19 +61,25 @@ function CarpetIntro() {
 
     const initializeFilm = async () => {
       try {
+        const startupStartedAt = performance.now();
         window.sessionStorage.setItem(INTRO_KEY, "running");
         html.style.overflow = "hidden";
         body.style.overflow = "hidden";
 
-        if (document.fonts?.ready) await document.fonts.ready;
+        const moduleImportStartedAt = performance.now();
         const { createFilmRuntime } = await import("./portfolioFilmRuntime.js");
-        runtime = await createFilmRuntime(overlay);
+        const moduleImportMs = performance.now() - moduleImportStartedAt;
+        runtime = await createFilmRuntime(overlay, {
+          startupStartedAt,
+          moduleImportMs,
+        });
 
         if (disposed) {
           runtime.dispose();
           return;
         }
 
+        overlay.dataset.ready = "true";
         rootChildren.forEach((child) => {
           if (child !== overlay) child.style.visibility = "hidden";
         });
@@ -90,7 +96,10 @@ function CarpetIntro() {
           onUpdate: () => runtime?.drawFrame(travel.distance),
           onComplete: finishIntro,
         });
-      } catch {
+      } catch (error) {
+        if (import.meta.env.DEV) {
+          console.error("[film-intro] initialization failed", error);
+        }
         restorePage();
         finishIntro();
       }
@@ -110,7 +119,12 @@ function CarpetIntro() {
   if (!isVisible) return null;
 
   return (
-    <div ref={introRef} className="film-intro-overlay" aria-hidden="true" />
+      <div ref={introRef} className="film-intro-overlay" aria-hidden="true">
+        <div className="film-loading-indicator">
+          <span className="film-loading-mark" />
+          <span>Preparing the reveal</span>
+        </div>
+      </div>
   );
 }
 
